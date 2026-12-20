@@ -804,6 +804,19 @@ class FreeformWindow(
         resizeFreeformDisplay()
     }
 
+    /**
+     * Brings this window to the front for a relaunch of the same app, instead of replacing it.
+     * Restores it first if it is minimized. Returns false if the window cannot be reused.
+     * Called in uiHandler
+     */
+    fun focusExisting(): Boolean {
+        if (!canInteract || isClosing || isDestroyed) return false
+        if (freeformConfig.isMinimized) toggleMinimized()
+        FreeformWindowManager.raiseWindow(this)
+        onUserInteraction()
+        return true
+    }
+
     fun getFreeformId(): String {
         return "${appConfig.packageName},${appConfig.activityName},${appConfig.userId}"
     }

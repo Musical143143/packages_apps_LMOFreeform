@@ -28,6 +28,10 @@ public class FreeformWindowManager {
         dlog(TAG, "addWindow: " + packageName + "/" + activityName + ", freeformId=" + window.getFreeformId()
                 + ", existing freeformWindows=" + freeformWindows);
         FreeformWindow oldWindow = freeformWindows.get(window.getFreeformId());
+        if (oldWindow != null && oldWindow.focusExisting()) {
+            // The app is already open in a freeform window: bring it forward instead of replacing it.
+            return;
+        }
         if (oldWindow != null) {
             oldWindow.destroy("addWindow", true);
         }
