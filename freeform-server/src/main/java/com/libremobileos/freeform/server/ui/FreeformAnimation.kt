@@ -3,14 +3,19 @@ package com.libremobileos.freeform.server.ui
 import android.animation.Animator
 import android.animation.AnimatorSet
 import android.animation.ValueAnimator
+import android.view.animation.PathInterpolator
 import kotlin.math.roundToInt
 
 object FreeformAnimation {
+    // Decelerating curve that settles smoothly, close to the HyperOS window motion feel.
+    val SETTLE_INTERPOLATOR = PathInterpolator(0.2f, 0f, 0f, 1f)
+
     fun moveInScreenAnimator(window: FreeformWindow, x: Int, y: Int, durationMs: Long): ValueAnimator {
         val startX = window.windowParams.x
         val startY = window.windowParams.y
         return ValueAnimator.ofFloat(0f, 1f).apply {
             duration = durationMs
+            interpolator = SETTLE_INTERPOLATOR
             addUpdateListener {
                 val progress = it.animatedFraction
                 window.setWindowPosition(

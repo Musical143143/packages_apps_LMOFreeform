@@ -162,6 +162,7 @@ class FreeformWindow(
         private const val ALL_APPS_ACTIVITY = "com.libremobileos.sidebar.ui.all_app.AllAppActivity"
         private const val FREEFORM_LAYOUT = "view_freeform"
         private const val MINIMIZED_LAYOUT = "view_freeform_minimized"
+        private const val CENTER_SNAP_FRACTION = 0.04f
         private const val ACTIONS_MENU = "freeform_window_actions"
         private const val ENTER_ANIM_DURATION_MS = 500L
         private const val CLOSE_ANIM_DURATION_MS = 200L
@@ -718,16 +719,22 @@ class FreeformWindow(
     /**
      * Called in uiHandler
      */
-    fun makeSureFreeformInScreen() {
+    fun makeSureFreeformInScreen(snapToCenter: Boolean = false) {
         if (!canInteract || freeformConfig.isMinimized) return
         cancelPositionAnimation()
         val size = freeformLayout?.layoutParams ?: return
         val maxX = ((defaultDisplayWidth - size.width) / 2).coerceAtLeast(0)
         val maxY = ((defaultDisplayHeight - size.height) / 2).coerceAtLeast(0)
-        val x = windowParams.x.coerceIn(-maxX, maxX)
-        val y = windowParams.y.coerceIn(-maxY, maxY)
+        var x = windowParams.x.coerceIn(-maxX, maxX)
+        var y = windowParams.y.coerceIn(-maxY, maxY)
+        // Positions are relative to the screen center, so 0 means centered on that axis.
+        // Snap only when a drag ends close to the center, so windows line up without precise placement.
+        if (snapToCenter) {
+            if (kotlin.math.abs(x) <= defaultDisplayWidth * CENTER_SNAP_FRACTION) x = 0
+            if (kotlin.math.abs(y) <= defaultDisplayHeight * CENTER_SNAP_FRACTION) y = 0
+        }
         if (x != windowParams.x || y != windowParams.y) {
-            val animator = FreeformAnimation.moveInScreenAnimator(this, x, y, 300L)
+            val animator = FreeformAnimation.moveInScreenAnimator(this, x, y, 240L)
             positionAnimator = animator
             animator.start()
         }

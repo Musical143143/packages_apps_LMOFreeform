@@ -47,7 +47,7 @@ class MoveTouchListener(
             }
             MotionEvent.ACTION_UP -> {
                 if (dragging) {
-                    window.makeSureFreeformInScreen()
+                    window.makeSureFreeformInScreen(snapToCenter = true)
                     window.onUserInteraction()
                 } else if (hypot(event.rawX - startX, event.rawY - startY) <= touchSlop) {
                     v.performClick()
